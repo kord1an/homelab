@@ -1,0 +1,31 @@
+---
+- name: Prepare a Debian host for basic administration
+  hosts: bootstrap_targets
+  become: true
+  pre_tasks:
+    - name: Require an existing administration account and explicit public keys
+      ansible.builtin.assert:
+        that:
+          - bootstrap_user | default('') is match('^[a-z_][a-z0-9_-]*$')
+          - bootstrap_user != 'root'
+          - bootstrap_public_keys | default([]) | length > 0
+
+    - name: Check that the selected account already exists
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ bootstrap_user }}"
+  tasks:
+    - name: Install basic administration packages
+      ansible.builtin.apt:
+        name: [sudo, curl, ca-certificates]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Add selected public SSH keys without removing existing keys
+      ansible.posix.authorized_key:
+        user: "{{ bootstrap_user }}"
+        key: "{{ item }}"
+        state: present
+        exclusive: false
+      loop: "{{ bootstrap_public_keys }}"

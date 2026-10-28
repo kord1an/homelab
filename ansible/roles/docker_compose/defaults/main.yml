@@ -1,0 +1,7 @@
+---
+docker_compose_stacks: []
+docker_compose_bind_address: ""
+docker_compose_uptime_kuma_image: louislam/uptime-kuma:2.5.6
+docker_compose_uptime_kuma_port: 3001
+docker_compose_gotify_image: ""
+docker_compose_gotify_port: 8080

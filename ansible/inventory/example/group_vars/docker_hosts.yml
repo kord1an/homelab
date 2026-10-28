@@ -1,0 +1,10 @@
+---
+# Enable one service at a time, after reviewing its dedicated template.
+docker_compose_stacks: []
+# docker_compose_stacks:
+#   - uptime-kuma
+#   - gotify
+# Supply a loopback bind address in private inventory; no public listener default.
+docker_compose_bind_address: ""
+# Set a reviewed, versioned reference before enabling Gotify.
+docker_compose_gotify_image: ""

@@ -1,0 +1,26 @@
+*.log
+.env
+.env.*
+*.key
+*.pem
+*.pub
+*.retry
+.vscode/
+homepage/config/logs/
+
+# Local validation and private operator inventory
+.ansible/
+.cache/
+.venv/
+__pycache__/
+*.pyc
+ansible/inventory/private/
+local/
+
+# Local assistant instructions and maintenance tooling
+/AGENTS.md
+/tests/
+/scripts/
+/.ansible-lint
+/.yamllint
+/requirements-dev.txt

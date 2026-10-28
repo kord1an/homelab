@@ -1,0 +1,35 @@
+---
+- name: Apply Debian package updates one host at a time
+  hosts: safe_to_update
+  become: true
+  serial: 1
+  pre_tasks:
+    - name: Keep critical hosts outside routine updates
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname not in groups.get('critical', [])
+  tasks:
+    - name: Refresh package metadata
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Apply available package updates
+      ansible.builtin.apt:
+        upgrade: dist
+
+    - name: Check whether a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: upgrade_reboot
+
+    - name: Report reboot requirement
+      ansible.builtin.debug:
+        msg: "Reboot required: {{ upgrade_reboot.stat.exists }}; allowed: {{ upgrade_allow_reboot | default(false) | bool }}"
+
+    - name: Reboot only when explicitly enabled and required
+      ansible.builtin.reboot:
+        reboot_timeout: 300
+      when:
+        - upgrade_allow_reboot | default(false) | bool
+        - upgrade_reboot.stat.exists

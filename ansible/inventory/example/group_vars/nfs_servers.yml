@@ -1,0 +1,7 @@
+---
+# The role is inactive until exports are explicitly configured.
+nfs_server_exports: []
+# nfs_server_exports:
+#   - path: /srv/exports/shared
+#     client: "{{ private_nfs_client }}"
+#     options: ro,sync,root_squash,no_subtree_check

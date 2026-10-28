@@ -1,0 +1,6 @@
+---
+- name: Configure NFS client mounts
+  hosts: nfs_clients
+  become: true
+  roles:
+    - nfs_client

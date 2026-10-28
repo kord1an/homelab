@@ -1,0 +1,59 @@
+---
+- name: Deploy explicitly selected portfolio services
+  when: docker_compose_stacks | length > 0
+  block:
+    - name: Validate the complete service selection before writing files
+      ansible.builtin.assert:
+        that:
+          - docker_compose_stacks is sequence
+          - docker_compose_stacks is not string
+          - docker_compose_stacks | difference(['uptime-kuma', 'gotify']) | length == 0
+          - docker_compose_stacks | unique | length == docker_compose_stacks | length
+          - docker_compose_bind_address is match('^127[.][0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}$|^::1$')
+
+    - name: Require an explicit image reference for each enabled service
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.vars', 'docker_compose_' ~ item | replace('-', '_') ~ '_image') | length > 0
+      loop: "{{ docker_compose_stacks }}"
+
+    - name: Check the dedicated deployment root
+      ansible.builtin.stat:
+        path: /opt/portfolio-compose
+      register: docker_compose_root
+
+    - name: Check the deployment ownership marker
+      ansible.builtin.stat:
+        path: /opt/portfolio-compose/.portfolio-managed
+      register: docker_compose_marker
+
+    - name: Refuse an existing unmanaged or linked deployment root
+      ansible.builtin.assert:
+        that:
+          - not docker_compose_root.stat.islnk | default(false)
+          - not docker_compose_root.stat.exists or docker_compose_marker.stat.isreg | default(false)
+          - not docker_compose_marker.stat.islnk | default(false)
+        fail_msg: Use a fresh /opt/portfolio-compose directory. Existing deployment adoption is outside this example.
+
+    - name: Create the dedicated deployment root
+      ansible.builtin.file:
+        path: /opt/portfolio-compose
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+
+    - name: Record ownership of the deployment root
+      ansible.builtin.copy:
+        content: |
+          public-portfolio-compose
+        dest: /opt/portfolio-compose/.portfolio-managed
+        owner: root
+        group: root
+        mode: "0640"
+
+    - name: Deploy each service from its dedicated template
+      ansible.builtin.include_tasks: deploy.yml
+      loop: "{{ docker_compose_stacks }}"
+      loop_control:
+        loop_var: portfolio_stack

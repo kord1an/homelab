@@ -1,0 +1,59 @@
+---
+- name: Configure explicitly selected NFS exports
+  when: nfs_server_exports | length > 0
+  block:
+    - name: Validate export definitions
+      ansible.builtin.assert:
+        that:
+          - item.path is match('^/[A-Za-z0-9_/-]+$')
+          - item.path != '/'
+          - item.client | default('') | length > 0
+          - item.client != '*'
+          - item.client is not search('\s')
+          - "'no_root_squash' not in item.options | default('ro,sync,root_squash,no_subtree_check')"
+      loop: "{{ nfs_server_exports }}"
+
+    - name: Check existing export directories
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+      loop: "{{ nfs_server_exports }}"
+      register: nfs_server_paths
+
+    - name: Require existing directories without changing data permissions
+      ansible.builtin.assert:
+        that:
+          - item.stat.isdir | default(false)
+          - not item.stat.islnk | default(false)
+      loop: "{{ nfs_server_paths.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
+
+    - name: Install NFS server
+      ansible.builtin.apt:
+        name: nfs-kernel-server
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create exports snippet directory
+      ansible.builtin.file:
+        path: /etc/exports.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write only the portfolio export snippet
+      ansible.builtin.template:
+        src: portfolio.exports.j2
+        dest: /etc/exports.d/portfolio.exports
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload NFS exports
+
+    - name: Start NFS server
+      ansible.builtin.service:
+        name: nfs-kernel-server
+        state: started
+        enabled: true

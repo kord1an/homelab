@@ -1,0 +1,24 @@
+---
+- name: Create service data directory
+  ansible.builtin.file:
+    path: "/opt/portfolio-compose/{{ portfolio_stack }}/data"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Render the dedicated service definition
+  ansible.builtin.template:
+    src: "{{ portfolio_stack }}.compose.yml.j2"
+    dest: "/opt/portfolio-compose/{{ portfolio_stack }}/compose.yml"
+    owner: root
+    group: root
+    mode: "0640"
+
+- name: Start the selected Compose project
+  community.docker.docker_compose_v2:
+    project_src: "/opt/portfolio-compose/{{ portfolio_stack }}"
+    project_name: "portfolio-{{ portfolio_stack }}"
+    state: present
+    pull: missing
+    remove_orphans: false

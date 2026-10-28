@@ -1,0 +1,11 @@
+---
+services:
+  uptime-kuma:
+    image: {{ docker_compose_uptime_kuma_image | to_json }}
+    restart: unless-stopped
+    ports:
+      - target: 3001
+        published: {{ docker_compose_uptime_kuma_port | string | to_json }}
+        host_ip: {{ docker_compose_bind_address | to_json }}
+    volumes:
+      - ./data:/app/data

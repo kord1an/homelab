@@ -1,0 +1,4 @@
+# Managed by the public portfolio nfs_server role.
+{% for export in nfs_server_exports %}
+{{ export.path }} {{ export.client }}({{ export.options | default('ro,sync,root_squash,no_subtree_check') }})
+{% endfor %}

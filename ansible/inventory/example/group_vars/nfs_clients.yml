@@ -1,0 +1,7 @@
+---
+nfs_client_server: ""
+nfs_client_mounts: []
+# nfs_client_mounts:
+#   - path: /shared
+#     mount_point: /mnt/shared
+# The server-side export and NFSv4-visible path must be agreed separately.
