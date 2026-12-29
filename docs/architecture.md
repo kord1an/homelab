@@ -1,6 +1,6 @@
 # Homelab architecture
 
-This is a functional overview of the private lab, reviewed against its current documentation and implementation on 2026-10-28. Names below describe responsibilities, not actual machine names. Network addressing, domains, access policies and detailed service placement are intentionally omitted.
+This is a functional overview of the private lab, updated on 2026-12-29 using source changes and the private issue tracker. Names below describe responsibilities, not actual machine names. Network addressing, domains, access policies and detailed service placement are intentionally omitted.
 
 Proxmox hosts run Debian virtual machines and containers. Docker Compose runs application services. ZFS provides storage, with selected datasets shared through NFS. Internal infrastructure includes DNS, reverse proxy and identity services; those integrations are not reproduced by the public examples.
 
@@ -19,14 +19,18 @@ The diagram shows dependencies and protection layers, not network connections or
 
 ## Backup status
 
-The private lab has local PBS backups and encrypted offsite restic jobs, including source preparation, scheduling, retention and failure reporting. The operator reported successful automatic overnight runs; the private tracker also records an accepted complete nightly sequence. Maintenance deployment and an unchanged Ansible repeat are recorded separately.
+The private lab uses local PBS backups and encrypted offsite restic jobs. After a December capacity incident, PBS offsite retention was shortened. The operator recorded successful scheduled nightly runs on December 24–26 under the revised policy.
 
-Existing recovery evidence is bounded: selected file and database-dump checks, an offsite-to-guest recovery pilot, and a separate isolated application recovery test. Full-host recovery and the complete Immich database/media application restore remain consciously deferred. A successful upload, repository check or guest boot does not establish those results.
+The recovery evidence includes a limited offsite guest recovery pilot and an accepted isolated Immich test. The Immich database was imported, and the operator verified login, metadata, sample photos and video using media restored from the same offsite snapshot. Full-library recovery time and full-host recovery remain unverified.
+
+An isolated Proxmox and PBS lab is planned for testing complete recovery and disposable guest provisioning. The next steps in that roadmap are a Terraform and Ansible pilot and CI validation.
 
 Device backups have a separate local storage/share configuration. That destination is not included in the offsite coverage described above. Backup implementation stays private; this portfolio keeps the outcome and known gaps.
 
+See the [operational case studies](case-studies.md) for the recovery test and the NFS deployment checks.
+
 ## Public example boundaries
 
-The NFS and Compose examples are separate. Compose uses local data below its dedicated deployment root; it does not place application data on NFS. Verifying the intended NFS source before creating application directories is an open private follow-up, not a feature claimed here.
+The NFS and Compose examples are separate. Compose uses local data below its dedicated deployment root. The private deployment checks the expected NFS mount before preparing directories for applications that use shared storage.
 
 The simplified roles target Debian systems. They do not provision Proxmox guests, networking, Docker Engine, identity services or a recovery environment.

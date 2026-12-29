@@ -14,18 +14,13 @@ This repository is a small public view of that work, with selected Ansible examp
 
 ## Where the lab stands
 
-Application deployments have moved to dedicated Compose templates managed through Ansible. The infrastructure documentation and inventory have been reorganized to make host responsibilities and service dependencies easier to follow.
+Recent work covered Debian 13 guest upgrades and templates, pinning application images, and checking NFS mounts before deploying services that use shared storage. I also adjusted offsite backup retention after a capacity incident and tested recovery from an offsite Immich backup. I restored the database and verified a sample of photos and video in the application.
 
-Local and offsite backups are configured, and automatic overnight restic runs have completed successfully. Selected recovery checks have been performed. Broader full-host and Immich application recovery tests are deliberately deferred.
+The [operational case studies](docs/case-studies.md) describe what I changed and how I checked it. The [project timeline](docs/projects.md) records the source issues and pull requests.
 
 ## Current focus
 
-- Understanding and simplifying the automation I use
-- Keeping inventory, documentation and deployment configuration consistent
-
-Open follow-ups include storage safety, monitoring, notification delivery and guest upgrades. Broader recovery testing remains deferred.
-
-The [project summary](docs/projects.md) separates delivered work, open follow-ups and deferred tests.
+I'm planning a separate Proxmox and PBS lab to test full-host recovery and provision disposable guests. The roadmap starts with isolation, followed by a Terraform and Ansible pilot and CI checks.
 
 ## In this repository
 

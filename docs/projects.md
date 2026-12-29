@@ -1,28 +1,30 @@
 # Projects and current work
 
-Reviewed on 2026-10-28 against the private repository, recent merged changes and its live issue tracker. Issue numbers below are traceability references to that private tracker, not links to a public backlog. Descriptions omit private names and addressing. An open issue is not automatically work currently in progress; a closed issue alone is not runtime evidence.
+Snapshot reviewed on 2026-12-29 against the private issue tracker, merged changes and operator notes. The issue and PR numbers are retained as source references. For the checks behind the outcomes, see the [operational case studies](case-studies.md).
 
-## Delivered in the private lab
+## Recent work
 
-| Project | Recorded outcome | Evidence and limits |
+| Period | Project | Outcome and source |
 | --- | --- | --- |
-| Compose migration | Application definitions moved to dedicated templates with shared Ansible deployment tasks; legacy deployment paths retired | Operator acceptance for working services and unchanged repeat deployments is recorded in #101; #123 covers the later workload migration. The public role is a smaller adaptation, not that complete implementation. |
-| Backup deployment | Local PBS and encrypted offsite restic protection, scheduled overnight runs, shared retention and maintenance | #122, #136, #138 and #149 record deployment acceptance. The operator also confirms successful overnight execution. Comprehensive recovery remains separate. |
-| Infrastructure documentation | Current architecture and responsibilities documented; outdated inventory and upgrade instructions reviewed | #147 and #140, supported by current source documentation and inventory changes. Documentation is not a live health check. |
+| Late December | Debian 13 guest templates | Refreshed the VM and LXC bases. The operator confirmed successful bootstrap and access after reboot on representative clones. Issue #169, PR #172. |
+| Late December | Recovery and backup reliability | Accepted a database and sample-media restore for Immich. Adjusted PBS offsite retention following a capacity incident and recorded successful scheduled nightly runs. Issues #150 and #164, PR #171. |
+| December | Guest upgrades and maintenance | Completed the scoped Debian 13 guest upgrade work. Refined the Ansible maintenance flow and added a security-only automatic update policy with no automatic reboot. Issue #121, PR #168. |
+| November | Container image upgrades | Reviewed and pinned selected application images in the existing Ansible and Compose workflow. Issue #127, PR #163. |
+| November | NFS readiness | Added mount checks before deployment and a Docker startup check for selected hosts. The operator verified refusal with the wrong expected export and recovery after correcting it. Issue #83, PR #159. |
+| October | Shared file access | Moved the file access service into the Compose workflow and handled write permissions on shared data separately. Issue #132, PRs #131 and #154. |
 
-Separate device-backup storage/share configuration is also integrated in the private source (#144 and subsequent configuration changes). This records configuration work, not a claim that every device has passed restore acceptance.
+The earlier [architecture and backup overview](architecture.md) covers the platform these changes build on, including the Compose migration and the PBS/restic design.
 
-## Current public work
+## Next steps
 
-Review the basic Ansible roles one at a time and keep the public examples aligned with the lab. Local lint, syntax and synthetic checks have passed; disposable-host acceptance of these simplified examples is still pending. The private lab's deployed services and the public examples have separate validation status.
-
-## Open work in the private tracker
-
-| Follow-up | Status recorded in the tracker |
+| Project | Status |
 | --- | --- |
-| Safe application directory creation on NFS (#83) | Open implementation follow-up: confirm the intended mounted source before writing data directories |
-| Monitoring and notifications (#10, #130) | Open: define useful metrics/alerts and evaluate notification delivery; no replacement mail provider is claimed |
-| Core reproducibility and guest upgrades (#120, #121) | Planned: small host-by-host work, with migration and recovery checks before cutover |
-| Full-host and Immich application recovery (#139, #150) | Deferred by owner decision. Existing targeted recovery evidence remains valid within its recorded scope |
+| Full-host recovery (#139) | Open. Exercise a complete recovery chain in isolation, including guest data, external storage and application checks. |
+| Isolated lab and IaC (#173–#175) | Planned. Establish a separate Proxmox and PBS lab, then use Terraform and Ansible to provision and configure a disposable Debian guest. |
+| Bootstrap identity selection (#179) | Open. Verify that a newly bootstrapped guest uses the intended automation identity in the lab. |
+| CI and approved updates (#161, #162, #176, #177) | Planned. Add image update proposals, PR checks and lab validation. Pilot approved updates with suitable recovery prerequisites. |
+| Shared storage access (#158, #167) | Open. Review which clients and services need storage access and tighten permissions based on observed use. |
 
-This is a selected project summary, not a copy of every private issue. Status should be updated when new operator evidence or accepted implementation changes the outcome.
+## Public examples
+
+The public repository includes simplified NFS, Compose, bootstrap and package update examples. They passed controller-side checks. Deployment acceptance on a disposable host is still pending.
